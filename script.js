@@ -3,6 +3,51 @@ const complaintForm = document.getElementById("complaintForm");
 if (complaintForm) {
     complaintForm.addEventListener("submit", function(event) {
         event.preventDefault();
+        const textToAnalyze = (
+    document.getElementById("title").value + " " +
+    document.getElementById("description").value
+).toLowerCase();
+
+let aiCategory = "Other";
+let department = "General Ward Office";
+let priority = "Medium";
+
+if (textToAnalyze.includes("drain") ||
+    textToAnalyze.includes("flood") ||
+    textToAnalyze.includes("water")) {
+    aiCategory = "Drainage";
+    department = "Drainage Department";
+}
+
+else if (textToAnalyze.includes("garbage") ||
+         textToAnalyze.includes("waste") ||
+         textToAnalyze.includes("plastic")) {
+    aiCategory = "Waste Management";
+    department = "Solid Waste Department";
+}
+
+else if (textToAnalyze.includes("light") ||
+         textToAnalyze.includes("streetlight")) {
+    aiCategory = "Street Lighting";
+    department = "Street Lighting Department";
+}
+
+else if (textToAnalyze.includes("road") ||
+         textToAnalyze.includes("pothole")) {
+    aiCategory = "Roads";
+    department = "Roads Department";
+}
+
+if (textToAnalyze.includes("flood") ||
+    textToAnalyze.includes("danger") ||
+    textToAnalyze.includes("school bus")) {
+    priority = "High";
+}
+
+document.getElementById("aiResult").innerHTML =
+    "Category: " + aiCategory +
+    "<br>Department: " + department +
+    "<br>Priority: " + priority;
 
         const complaint = {
             id: "CIV" + Date.now(),
