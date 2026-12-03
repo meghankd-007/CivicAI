@@ -41,6 +41,21 @@
 
         <input type="text" id="location" placeholder="Problem Location" required>
 
+        <div class="upload">
+            <label class="upload-box" id="uploadBox" for="mediaInput">
+                <span class="upload-icon">📷</span>
+                <span class="upload-title">Click to upload or drag &amp; drop</span>
+                <span class="upload-hint">Photos or videos · Max 50 MB per file</span>
+            </label>
+            <input type="file" id="mediaInput" accept="image/*,video/*" multiple hidden>
+            <p id="uploadError" class="upload-error"></p>
+            <div id="previewList" class="preview-list"></div>
+            <div id="uploadProgress" class="upload-progress" hidden>
+                <div class="progress-bar"><div id="progressFill"></div></div>
+                <span id="progressText">Uploading…</span>
+            </div>
+        </div>
+
         <div id="aiAnalysis" class="card">
     <h3>🤖 CivicAI Smart Analysis</h3>
     <p id="aiResult">AI analysis will appear here.</p>

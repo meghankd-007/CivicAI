@@ -57,25 +57,265 @@ document.getElementById("aiResult").innerHTML =
             category: document.getElementById("category").value,
             location: document.getElementById("location").value,
             status: "Pending",
-            date: new Date().toLocaleString()
+            date: new Date().toLocaleString(),
+            attachments: selectedFiles.map(item => ({
+                name: item.file.name,
+                size: item.file.size,
+                type: item.file.type
+            }))
         };
 
-        let complaints = JSON.parse(
-            localStorage.getItem("complaints") || "[]"
-        );
+        function finishSubmit() {
+            const complaints = JSON.parse(
+                localStorage.getItem("complaints") || "[]"
+            );
 
-        complaints.push(complaint);
+            complaints.push(complaint);
 
-        localStorage.setItem(
-            "complaints",
-            JSON.stringify(complaints)
-        );
+            localStorage.setItem(
+                "complaints",
+                JSON.stringify(complaints)
+            );
 
-        document.getElementById("message").innerHTML =
-            "Complaint submitted successfully! Your ID: " + complaint.id;
+            document.getElementById("message").innerHTML =
+                "Complaint submitted successfully! Your ID: " + complaint.id;
 
-        complaintForm.reset();
+            complaintForm.reset();
+            clearSelectedFiles();
+        }
+
+        if (selectedFiles.length > 0) {
+            simulateUpload(finishSubmit);
+        } else {
+            finishSubmit();
+        }
     });
+}
+
+const mediaInput = document.getElementById("mediaInput");
+const uploadBox = document.getElementById("uploadBox");
+const previewList = document.getElementById("previewList");
+const uploadProgress = document.getElementById("uploadProgress");
+const progressFill = document.getElementById("progressFill");
+const progressText = document.getElementById("progressText");
+const uploadError = document.getElementById("uploadError");
+
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+let selectedFiles = [];
+
+function formatFileSize(bytes) {
+    if (bytes < 1024) {
+        return bytes + " B";
+    }
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(1) + " KB";
+    }
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function showUploadError(text) {
+    if (!uploadError) {
+        return;
+    }
+    uploadError.textContent = text;
+    clearTimeout(showUploadError.timer);
+    showUploadError.timer = setTimeout(() => {
+        uploadError.textContent = "";
+    }, 4000);
+}
+
+function renderPreviews() {
+    if (!previewList) {
+        return;
+    }
+
+    previewList.innerHTML = "";
+
+    selectedFiles.forEach((item, index) => {
+        const wrap = document.createElement("div");
+        wrap.className = "preview-item";
+
+        if (item.file.type.indexOf("image/") === 0) {
+            const img = document.createElement("img");
+            img.src = item.url;
+            img.alt = item.file.name;
+            wrap.appendChild(img);
+        } else {
+            const video = document.createElement("video");
+            video.src = item.url;
+            video.muted = true;
+            video.preload = "metadata";
+            video.controls = true;
+            wrap.appendChild(video);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "preview-meta";
+        meta.textContent = item.file.name + " · " + formatFileSize(item.file.size);
+        wrap.appendChild(meta);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "preview-remove";
+        remove.setAttribute("aria-label", "Remove " + item.file.name);
+        remove.textContent = "×";
+        remove.addEventListener("click", () => {
+            URL.revokeObjectURL(item.url);
+            selectedFiles.splice(index, 1);
+            renderPreviews();
+        });
+        wrap.appendChild(remove);
+
+        previewList.appendChild(wrap);
+    });
+}
+
+function addFiles(fileList) {
+    const incoming = Array.from(fileList || []);
+
+    incoming.forEach(file => {
+        const isImage = file.type.indexOf("image/") === 0;
+        const isVideo = file.type.indexOf("video/") === 0;
+
+        if (!isImage && !isVideo) {
+            showUploadError(file.name + " is not a photo or video.");
+            return;
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+            showUploadError(file.name + " is larger than 50 MB.");
+            return;
+        }
+
+        selectedFiles.push({
+            file: file,
+            url: URL.createObjectURL(file)
+        });
+    });
+
+    renderPreviews();
+}
+
+function clearSelectedFiles() {
+    selectedFiles.forEach(item => {
+        URL.revokeObjectURL(item.url);
+    });
+
+    selectedFiles = [];
+
+    if (previewList) {
+        previewList.innerHTML = "";
+    }
+
+    if (mediaInput) {
+        mediaInput.value = "";
+    }
+
+    if (uploadProgress) {
+        uploadProgress.hidden = true;
+    }
+
+    if (progressFill) {
+        progressFill.style.width = "0%";
+    }
+
+    if (uploadError) {
+        uploadError.textContent = "";
+    }
+}
+
+function simulateUpload(onComplete) {
+    if (!uploadProgress || !progressFill || !progressText) {
+        onComplete();
+        return;
+    }
+
+    const submitButton = complaintForm.querySelector("button[type='submit']");
+
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
+
+    uploadProgress.hidden = false;
+    progressFill.style.width = "0%";
+    progressText.textContent = "Uploading 0%";
+
+    let progress = 0;
+
+    const timer = setInterval(() => {
+        progress = Math.min(progress + Math.random() * 16 + 8, 100);
+        progressFill.style.width = progress + "%";
+        progressText.textContent = "Uploading " + Math.round(progress) + "%";
+
+        if (progress >= 100) {
+            clearInterval(timer);
+            progressText.textContent = "Upload complete";
+
+            setTimeout(() => {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
+                onComplete();
+            }, 350);
+        }
+    }, 180);
+}
+
+if (mediaInput) {
+    mediaInput.addEventListener("change", event => {
+        addFiles(event.target.files);
+        mediaInput.value = "";
+    });
+}
+
+if (uploadBox) {
+    ["dragenter", "dragover"].forEach(type => {
+        uploadBox.addEventListener(type, event => {
+            event.preventDefault();
+            uploadBox.classList.add("dragover");
+        });
+    });
+
+    ["dragleave", "drop"].forEach(type => {
+        uploadBox.addEventListener(type, event => {
+            event.preventDefault();
+            uploadBox.classList.remove("dragover");
+        });
+    });
+
+    uploadBox.addEventListener("drop", event => {
+        if (event.dataTransfer && event.dataTransfer.files.length > 0) {
+            addFiles(event.dataTransfer.files);
+        }
+    });
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function(ch) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[ch];
+    });
+}
+
+function attachmentsHtml(attachments) {
+    if (!attachments || attachments.length === 0) {
+        return "";
+    }
+
+    const chips = attachments.map(function(attachment) {
+        const type = attachment.type || "";
+        const icon = type.indexOf("image/") === 0 ? "📷" : "🎬";
+
+        return '<span class="attachment-chip">' + icon + " " +
+            escapeHtml(attachment.name) + "</span>";
+    }).join("");
+
+    return '<div class="attachments">' + chips + "</div>";
 }
 const trackForm = document.getElementById("trackForm");
 
@@ -104,6 +344,7 @@ if (trackForm) {
                     <p><b>Location:</b> ${complaint.location}</p>
                     <p><b>Status:</b> ${complaint.status}</p>
                     <p><b>Date:</b> ${complaint.date}</p>
+                    ${attachmentsHtml(complaint.attachments)}
                 </div>
             `;
         } else {
@@ -144,6 +385,7 @@ if (complaintList) {
                 <p><b>Location:</b> ${c.location}</p>
                 <p><b>Description:</b> ${c.description}</p>
                 <p><b>Status:</b> ${c.status}</p>
+                ${attachmentsHtml(c.attachments)}
 
                 <select class="statusSelect" data-index="${index}">
                     <option value="Pending">Pending</option>
