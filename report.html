@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Complaint | CivicAI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>CivicAI</h2>
+    <nav>
+        <a href="index.html">Home</a>
+    </nav>
+</header>
+
+<section class="about">
+    <h2>Report a Civic Problem</h2>
+    <p>Help us make your neighbourhood better.</p>
+
+    <form id="complaintForm">
+        <input type="text" id="name" placeholder="Your Name" required>
+
+        <input type="text" id="title" placeholder="Complaint Title" required>
+
+        <textarea id="description" placeholder="Describe your problem" required></textarea>
+
+        <select id="category" required>
+            <option value="">Select Department</option>
+            <option>Drainage</option>
+            <option>Solid Waste</option>
+            <option>Street Lighting</option>
+            <option>Roads</option>
+            <option>Water Supply</option>
+            <option>Other</option>
+        </select>
+
+        <input type="text" id="location" placeholder="Problem Location" required>
+
+        <div id="aiAnalysis" class="card">
+    <h3>🤖 CivicAI Smart Analysis</h3>
+    <p id="aiResult">AI analysis will appear here.</p>
+</div>
+
+<button type="submit" class="btn">Submit Complaint</button>
+    </form>
+
+    <p id="message"></p>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>

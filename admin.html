@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | CivicAI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>CivicAI Admin</h2>
+    <nav><a href="index.html">Home</a></nav>
+</header>
+
+<section class="about">
+    <h2>Admin Dashboard</h2>
+    <p>Manage and monitor citizen complaints.</p>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Complaints</h3>
+            <h2 id="total">0</h2>
+        </div>
+        <div class="card">
+            <h3>Pending</h3>
+            <h2 id="pending">0</h2>
+        </div>
+        <div class="card">
+            <h3>Resolved</h3>
+            <h2 id="resolved">0</h2>
+        </div>
+    </div>
+
+    <h2 style="margin-top:40px;">All Complaints</h2>
+    <div id="complaintList"></div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>

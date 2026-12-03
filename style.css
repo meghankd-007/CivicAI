@@ -1,0 +1,25 @@
+form {
+    max-width: 550px;
+    margin: 30px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+form input, form textarea, form select {
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+form textarea {
+    min-height: 120px;
+}
+
+form button {
+    border: none;
+    cursor: pointer;
+    background: #123c69;
+    color: white;
+}
